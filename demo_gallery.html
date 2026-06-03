@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axon Demo Gallery</title>
+<style>
+  @font-face {
+    font-family: 'Avenir Next';
+    src: url('https://mirror-physics.github.io/fractal/design/fonts/AvenirNext-Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Avenir Next';
+    src: url('https://mirror-physics.github.io/fractal/design/fonts/AvenirNext-Medium.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --bg-canvas: #FEFEFE;
+    --bg-surface-1: #FAFAFA;
+    --fg-primary: #1C1C1E;
+    --fg-secondary: #6F6F72;
+    --fg-tertiary: #929295;
+    --border-default: #D4D4D6;
+    --border-subtle: #E6E6E7;
+
+    --blue-100: #E0F1F4;
+    --blue-200: #BFDFE6;
+    --blue-300: #9FCEDB;
+    --blue-500: #047897;
+    --blue-600: #025F78;
+    --blue-700: #054F6A;
+
+    --pink-100: #FAD0F5;
+    --pink-300: #DC9ED3;
+    --pink-600: #8A1079;
+
+    --orange-100: #FAEADE;
+    --orange-300: #DBB397;
+    --orange-600: #74431A;
+
+    --green-100: #E0F4EA;
+    --green-300: #98D4B6;
+    --green-600: #066141;
+
+    --purple-100: #F0E8FE;
+    --purple-300: #C9B0F8;
+    --purple-600: #7240D9;
+
+    --red-100: #FBE0E0;
+    --red-300: #E09C9C;
+    --red-600: #811212;
+
+    --yellow-100: #FBF2DA;
+    --yellow-300: #DBCA8A;
+    --yellow-600: #6A5308;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Avenir Next', 'Avenir', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: var(--bg-canvas);
+    color: var(--fg-primary);
+    padding: 48px 40px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--fg-primary);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--fg-secondary);
+    text-align: center;
+    margin-bottom: 32px;
+    line-height: 1.4;
+  }
+
+  /* ---- Filter bar ---- */
+  .filter-bar {
+    max-width: 960px;
+    margin: 0 auto 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--fg-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 72px;
+    flex-shrink: 0;
+  }
+
+  .chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chip {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: var(--fg-secondary);
+    background: var(--bg-surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .chip:hover {
+    border-color: var(--border-default);
+    color: var(--fg-primary);
+  }
+
+  .chip.active {
+    background: var(--blue-100);
+    border-color: var(--blue-300);
+    color: var(--blue-600);
+    font-weight: 500;
+  }
+
+  .filter-divider {
+    max-width: 960px;
+    margin: 0 auto 24px;
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* ---- Card grid ---- */
+  .card-grid {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 16px 18px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+  }
+
+  .card:hover {
+    border-color: var(--blue-300);
+    box-shadow: 0 2px 8px rgba(4, 120, 151, 0.1);
+  }
+
+  .card:active {
+    background: var(--bg-surface-1);
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.5625rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 4px;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+  }
+
+  .tag.modality {
+    background: var(--blue-100);
+    color: var(--blue-600);
+    border: 1px solid var(--blue-300);
+  }
+
+  .tag.workflow {
+    background: var(--purple-100);
+    color: var(--purple-600);
+    border: 1px solid var(--purple-300);
+  }
+
+  .card-prompt {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--fg-primary);
+    line-height: 1.45;
+    flex: 1;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .persona-badges {
+    display: flex;
+    gap: 4px;
+  }
+
+  .persona-badge {
+    font-size: 0.5625rem;
+    font-weight: 500;
+    padding: 2px 5px;
+    border-radius: 3px;
+    line-height: 1.2;
+    background: var(--bg-surface-1);
+    color: var(--fg-secondary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .card-link-hint {
+    font-size: 0.625rem;
+    color: var(--fg-tertiary);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .card:hover .card-link-hint {
+    opacity: 1;
+  }
+
+
+  /* ---- Empty state ---- */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--fg-tertiary);
+    font-size: 0.875rem;
+    display: none;
+  }
+
+  .empty-state.visible {
+    display: block;
+  }
+
+  /* ---- Count ---- */
+  .result-count {
+    max-width: 960px;
+    margin: 0 auto 12px;
+    font-size: 0.6875rem;
+    color: var(--fg-tertiary);
+  }
+
+  /* ---- Persona legend ---- */
+  .persona-wrapper {
+    max-width: 960px;
+    margin: 36px auto 0;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 16px 20px;
+    background: var(--bg-surface-1);
+  }
+
+  .persona-table-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--fg-primary);
+    text-align: center;
+    margin: 0 0 10px 0;
+  }
+
+  .persona-table {
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    color: var(--fg-secondary);
+    width: 100%;
+  }
+
+  .persona-table th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--fg-primary);
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .persona-table td {
+    padding: 5px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+
+  .persona-table .badge-col {
+    width: 40px;
+    font-weight: 500;
+    font-size: 0.6875rem;
+    color: var(--blue-600);
+  }
+
+  .footer {
+    max-width: 960px;
+    margin: 40px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-subtle);
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--fg-tertiary);
+    line-height: 1.5;
+  }
+
+  .footer a {
+    color: var(--blue-500);
+    text-decoration: none;
+  }
+
+  .footer a:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<div style="text-align: center; margin-bottom: 20px;">
+  <svg width="240" height="26" viewBox="0 0 861 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 3.64903C0 1.69805 1.61056 0.116456 3.59731 0.116417L20.0942 0.116089C21.0483 0.11607 21.9633 0.488259 22.638 1.15077L92.4783 69.734C93.1529 70.3965 93.5319 71.295 93.5319 72.2319V88.4317C93.5319 90.3827 91.9213 91.9644 89.9345 91.9644H73.4377C72.4836 91.9644 71.5686 91.5922 70.894 90.9297L1.05365 22.3468C0.379006 21.6843 3.01238e-10 20.7858 2.84748e-10 19.8489L0 3.64903Z" fill="url(#paint0_header)"/>
+    <path d="M50.3637 3.64903C50.3637 1.69805 51.9742 0.116456 53.961 0.116417L70.4578 0.116089C71.412 0.11607 72.327 0.488259 73.0017 1.15077L142.842 69.734C143.517 70.3965 143.896 71.295 143.896 72.2319V88.4317C143.896 90.3827 142.285 91.9644 140.298 91.9644H123.801C122.847 91.9644 121.932 91.5922 121.258 90.9297L51.4173 22.3468C50.7427 21.6843 50.3637 20.7858 50.3637 19.8489V3.64903Z" fill="url(#paint1_header)"/>
+    <path d="M4.10713e-10 53.1056C-2.96985e-05 51.1545 1.6106 49.5729 3.59742 49.5729L20.0944 49.5731C21.0485 49.5731 21.9635 49.9453 22.6381 50.6077L42.115 69.7337C42.7896 70.3962 43.1687 71.2948 43.1687 72.2317V88.4315C43.1687 90.3825 41.5581 91.9641 39.5713 91.9641L23.0744 91.9641C22.1203 91.9641 21.2053 91.5919 20.5307 90.9294L1.05389 71.8033C0.379268 71.1408 0.000260857 70.2423 0.000246596 69.3054L4.10713e-10 53.1056Z" fill="url(#paint2_header)"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M413.774 26.7398C419.906 26.7398 425.35 28.1435 430.092 30.9668C434.834 33.7071 438.513 37.5321 441.13 42.4314C443.827 47.3302 445.172 52.9769 445.172 59.3699C445.172 65.7633 443.865 71.4092 441.249 76.3083C438.633 81.2076 434.953 85.0712 430.211 87.8945C425.47 90.6345 420.074 91.9999 414.024 91.9999C407.892 91.9998 402.41 90.6347 397.587 87.8945C392.847 85.0713 389.127 81.2065 386.429 76.3083C383.732 71.4095 382.387 65.7629 382.387 59.3699C382.387 52.9763 383.694 47.3305 386.31 42.4314C389.008 37.5321 392.725 33.7071 397.467 30.9668C402.208 28.1443 407.645 26.7406 413.774 26.7398ZM413.774 39.5628C410.343 39.5635 407.318 40.3964 404.703 42.0564C402.088 43.7168 400.046 46.0423 398.575 49.0304C397.103 52.0199 396.369 55.467 396.369 59.3699C396.369 63.2727 397.103 66.7198 398.575 69.7093C400.128 72.6136 402.208 74.9401 404.822 76.6833C407.52 78.344 410.59 79.1769 414.024 79.177C417.376 79.177 420.36 78.3439 422.976 76.6833C425.591 74.94 427.632 72.6144 429.104 69.7093C430.575 66.7198 431.319 63.2727 431.319 59.3699C431.319 55.467 430.537 52.0585 428.984 49.1521C427.513 46.1646 425.471 43.8381 422.856 42.178C420.24 40.4342 417.208 39.5628 413.774 39.5628Z" fill="#1C1C1E"/>
+    <path d="M216.081 43.6782L242.817 3.31393H258.147V90.5098H243.915V26.1114L215.961 68.0874L188.117 26.3648V90.5098H173.896V3.31393H189.105L216.081 43.6782Z" fill="#1C1C1E"/>
+    <path d="M287.887 90.5098H274.274V28.2299H287.887V90.5098Z" fill="#1C1C1E"/>
+    <path d="M337.068 41.3063C333.309 41.3063 329.75 41.8496 326.4 42.9281C323.13 43.9246 320.47 45.5903 318.426 47.9154C316.383 50.2403 315.362 53.3108 315.362 57.1296V90.5098H301.619V28.2299H315.362V39.5628C317.814 35.6617 321 32.7546 324.923 30.8452C328.847 28.9353 332.899 27.9765 337.068 27.9765V41.3063Z" fill="#1C1C1E"/>
+    <path d="M379.164 41.3063C375.404 41.3063 371.847 41.8491 368.495 42.9281C365.225 43.9246 362.565 45.5903 360.521 47.9154C358.479 50.2402 357.457 53.3114 357.457 57.1296V90.5098H343.725V28.2299H357.457V39.5628C359.909 35.6618 363.096 32.7548 367.018 30.8452C370.943 28.9353 374.994 27.9765 379.164 27.9765V41.3063Z" fill="#1C1C1E"/>
+    <path d="M490.061 41.3063C486.302 41.3065 482.744 41.8489 479.393 42.9281C476.124 43.9247 473.472 45.5908 471.429 47.9154C469.385 50.2405 468.355 53.31 468.355 57.1296V90.5098H454.623V28.2299H468.355V39.5628C470.808 35.6599 474.002 32.7551 477.926 30.8452C481.849 28.9364 485.894 27.9769 490.061 27.9765V41.3063Z" fill="#1C1C1E"/>
+    <path d="M281.141 0.0803223C283.346 0.0803223 285.227 0.867362 286.779 2.44217C288.414 4.01993 289.234 5.93747 289.234 8.17954C289.233 10.4201 288.413 12.3685 286.779 14.0284C285.226 15.6051 283.347 16.4004 281.141 16.4004C278.934 16.3998 277.016 15.6051 275.382 14.0284C273.83 12.3685 273.048 10.4201 273.047 8.17954C273.047 5.93747 273.829 4.01993 275.382 2.44217C277.016 0.867215 278.936 0.080893 281.141 0.0803223Z" fill="#1C1C1E"/>
+    <path d="M535.062 2C535.062 0.895432 535.957 0 537.062 0C538.166 0 539.062 0.895431 539.062 2L539.062 90C539.062 91.1046 538.166 92 537.062 92C535.957 92 535.062 91.1046 535.062 90L535.062 2Z" fill="#D4D4D6"/>
+    <path d="M808.179 90.5271C807.627 90.5271 807.179 90.0794 807.179 89.5271V30.1497C807.179 29.5974 807.627 29.1497 808.179 29.1497H815.437C815.969 29.1497 816.408 29.5656 816.436 30.0965L816.701 35.0712C816.754 36.0581 818.128 36.4235 818.746 35.6529C820.465 33.5122 822.502 31.7946 824.856 30.5C828.129 28.6178 831.934 27.6767 836.272 27.6767C841.1 27.6767 845.274 28.6587 848.793 30.6228C852.394 32.505 855.176 35.533 857.14 39.7066C859.186 43.8803 860.168 49.3633 860.086 56.1558V89.5271C860.086 90.0794 859.638 90.5271 859.086 90.5271H851.266C850.713 90.5271 850.266 90.0794 850.266 89.5271V59.1019C850.266 53.046 849.57 48.4222 848.179 45.2306C846.788 42.039 844.865 39.8703 842.409 38.7246C839.954 37.4971 837.172 36.8833 834.062 36.8833C828.661 36.8833 824.446 38.8064 821.418 42.6527C818.472 46.4172 816.999 51.7775 816.999 58.7336V89.5271C816.999 90.0794 816.551 90.5271 815.999 90.5271H808.179Z" fill="#565659"/>
+    <path d="M761.87 92.0002C755.896 92.0002 750.577 90.6499 745.912 87.9492C741.329 85.1668 737.729 81.3614 735.11 76.5331C732.491 71.7047 731.182 66.1398 731.182 59.8384C731.182 53.537 732.45 47.9721 734.987 43.1438C737.606 38.3154 741.207 34.5509 745.79 31.8503C750.454 29.0679 755.733 27.6767 761.625 27.6767C767.681 27.6767 773 29.0679 777.583 31.8503C782.248 34.5509 785.849 38.3154 788.385 43.1438C791.004 47.9721 792.314 53.537 792.314 59.8384C792.314 66.1398 791.004 71.7047 788.385 76.5331C785.849 81.3614 782.289 85.1668 777.706 87.9492C773.123 90.6499 767.845 92.0002 761.87 92.0002ZM761.87 82.9163C765.962 82.9163 769.522 81.9343 772.55 79.9702C775.578 78.0061 777.951 75.3055 779.67 71.8684C781.47 68.4312 782.37 64.4213 782.37 59.8384C782.37 55.2556 781.47 51.2456 779.67 47.8084C777.951 44.3713 775.537 41.6707 772.427 39.7066C769.318 37.7426 765.717 36.7605 761.625 36.7605C757.615 36.7605 754.055 37.7426 750.945 39.7066C747.917 41.6707 745.503 44.3713 743.703 47.8084C741.984 51.2456 741.125 55.2556 741.125 59.8384C741.125 64.3394 741.984 68.3494 743.703 71.8684C745.503 75.3055 747.958 78.0061 751.068 79.9702C754.26 81.9343 757.86 82.9163 761.87 82.9163Z" fill="#565659"/>
+    <path d="M670.433 90.5276C669.62 90.5276 669.147 89.6082 669.619 88.9464L690.784 59.3151C691.033 58.9675 691.033 58.5006 690.785 58.153L671.214 30.7312C670.742 30.0692 671.215 29.1502 672.028 29.1502H681.221C681.551 29.1502 681.859 29.3124 682.045 29.5837L695.77 49.5464C696.169 50.1271 697.028 50.1238 697.422 49.54L710.911 29.5901C711.097 29.3151 711.407 29.1502 711.74 29.1502H720.952C721.761 29.1502 722.235 30.0599 721.772 30.7228L702.525 58.283C702.285 58.6276 702.285 59.0858 702.527 59.4299L723.239 88.9533C723.704 89.616 723.23 90.5276 722.42 90.5276H713.092C712.759 90.5276 712.447 90.3613 712.262 90.0843L697.425 67.9435C697.031 67.3549 696.166 67.3518 695.768 67.9376L680.695 90.0901C680.509 90.3638 680.199 90.5276 679.868 90.5276H670.433Z" fill="#565659"/>
+    <path d="M585.548 90.5287C584.838 90.5287 584.355 89.8092 584.622 89.1516L618.793 5.22326C618.946 4.84661 619.313 4.60035 619.719 4.60035H629.177C629.583 4.60035 629.949 4.84662 630.103 5.22326L664.274 89.1516C664.541 89.8092 664.058 90.5287 663.347 90.5287H654.582C654.175 90.5287 653.809 90.2824 653.656 89.9057L644.22 66.7235C644.066 66.3468 643.7 66.1005 643.293 66.1005H605.725C605.319 66.1005 604.952 66.3468 604.799 66.7235L595.363 89.9057C595.21 90.2824 594.844 90.5287 594.437 90.5287H585.548ZM609.169 55.3962C608.903 56.0536 609.387 56.7711 610.096 56.7711H638.8C639.509 56.7711 639.993 56.0536 639.727 55.3962L625.375 19.9049C625.038 19.0714 623.858 19.0714 623.521 19.9049L609.169 55.3962Z" fill="#565659"/>
+    <defs>
+      <linearGradient id="paint0_header" x1="59" y1="0.11609" x2="94.2904" y2="89.2395" gradientUnits="userSpaceOnUse"><stop/><stop offset="1" stop-color="#666666"/></linearGradient>
+      <linearGradient id="paint1_header" x1="59" y1="0.11609" x2="94.2904" y2="89.2395" gradientUnits="userSpaceOnUse"><stop/><stop offset="1" stop-color="#666666"/></linearGradient>
+      <linearGradient id="paint2_header" x1="59" y1="0.11609" x2="94.2904" y2="89.2395" gradientUnits="userSpaceOnUse"><stop/><stop offset="1" stop-color="#666666"/></linearGradient>
+    </defs>
+  </svg>
+</div>
+<p class="subtitle">Demo Gallery — See how Axon handles real drug discovery workflows across modalities</p>
+
+<div class="filter-bar">
+  <div class="filter-row">
+    <span class="filter-label">Domain</span>
+    <div class="chip-container" id="modality-chips"></div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Workflow</span>
+    <div class="chip-container" id="workflow-chips"></div>
+  </div>
+  <div class="filter-row">
+    <span class="filter-label">Audience</span>
+    <div class="chip-container" id="persona-chips"></div>
+  </div>
+</div>
+
+<hr class="filter-divider">
+
+<div class="result-count" id="result-count"></div>
+<div class="card-grid" id="card-grid"></div>
+<div class="empty-state" id="empty-state">No demos match the selected filters.</div>
+
+<div class="persona-wrapper">
+  <p class="persona-table-title">Audience Personas</p>
+  <table class="persona-table">
+    <thead>
+      <tr><th>Badge</th><th>Persona</th><th>Description</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="badge-col">MC</td><td>Med Chem</td><td>Medicinal chemists — SAR, lead optimization, analog design</td></tr>
+      <tr><td class="badge-col">CC</td><td>Comp Chem / CADD</td><td>Molecular modelers, virtual screening, docking, generative design</td></tr>
+      <tr><td class="badge-col">SB</td><td>Structural Biology</td><td>Protein structure prediction, binding, and design</td></tr>
+      <tr><td class="badge-col">PK</td><td>DMPK</td><td>ADMET scientists, drug metabolism, pharmacokinetics, pharmacodynamics</td></tr>
+      <tr><td class="badge-col">IP</td><td>Patent / IP</td><td>Patent attorneys, competitive intelligence, IP strategy</td></tr>
+      <tr><td class="badge-col">BG</td><td>Biologics</td><td>Antibody engineers, peptide chemists, nucleic acid scientists</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <svg width="20" height="16" viewBox="0 0 144 92" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 6px; opacity: 0.4;">
+    <path d="M0 3.649C0 1.698 1.611 0.116 3.597 0.116L20.094 0.116C21.048 0.116 21.963 0.488 22.638 1.151L92.478 69.734C93.153 70.397 93.532 71.295 93.532 72.232V88.432C93.532 90.383 91.921 91.964 89.935 91.964H73.438C72.484 91.964 71.569 91.592 70.894 90.93L1.054 22.347C0.379 21.684 0 20.786 0 19.849L0 3.649Z" fill="#929295"/>
+    <path d="M50.364 3.649C50.364 1.698 51.974 0.116 53.961 0.116L70.458 0.116C71.412 0.116 72.327 0.488 73.002 1.151L142.842 69.734C143.517 70.397 143.896 71.295 143.896 72.232V88.432C143.896 90.383 142.285 91.964 140.298 91.964H123.801C122.847 91.964 121.932 91.592 121.258 90.93L51.417 22.347C50.743 21.684 50.364 20.786 50.364 19.849V3.649Z" fill="#929295"/>
+    <path d="M0 53.106C0 51.155 1.611 49.573 3.597 49.573L20.094 49.573C21.049 49.573 21.964 49.945 22.638 50.608L42.115 69.734C42.79 70.396 43.169 71.295 43.169 72.232V88.432C43.169 90.383 41.558 91.964 39.571 91.964L23.074 91.964C22.12 91.964 21.205 91.592 20.531 90.929L1.054 71.803C0.379 71.141 0 70.242 0 69.305L0 53.106Z" fill="#929295"/>
+  </svg>
+  Built with <a href="https://www.mirrorphysics.com" target="_blank">Axon</a> by <a href="https://www.mirrorphysics.com" target="_blank">Mirror Physics</a>
+</div>
+
+<script>
+const DEMOS = [
+  {
+    modality: 'Small Molecule',
+    workflow: 'Structure Prediction',
+    prompt: 'Use RDKit to generate conformers for CCc1c(F)c(F)c(CC(CN(C)CCc2ccccc2)cc1 and show me the best one.',
+    url: 'https://axon.mirrorphysics.com/share/839c161dc90d45abaa51d133c9726843920ae9c3b21d49d3b92cb6f7ade8d8f6',
+    personas: ['CC'],
+  },
+  {
+    modality: 'Small Molecule',
+    workflow: 'Rational Design',
+    prompt: 'Dock imatinib into the ABL kinase active site (PDB: 2HYY) and show me the binding pose with key interactions labeled.',
+    url: 'https://axon.mirrorphysics.com/share/74a039a383bb4c55aa6e065c9081f645ed26982eb4ac48b0a125eb6aff7320c0',
+
+    personas: ['CC', 'MC'],
+  },
+  {
+    modality: 'Small Molecule',
+    workflow: 'HT Molecular Design',
+    prompt: 'Use REINVENT to generate novel KRAS G12C inhibitors. Dock sotorasib into KRAS G12C (PDB: 6OIM) with GNINA to establish a baseline affinity score, then configure REINVENT to generate molecules optimized for binding affinity, drug-likeness (QED), and synthetic accessibility simultaneously.',
+    url: 'https://axon.mirrorphysics.com/share/ee135b1d4e964bd8a234136f1e120c48caaa254d372e4fd5b3de8651e5618a91',
+    personas: ['CC', 'MC'],
+  },
+  {
+    modality: 'Small Molecule',
+    workflow: 'ADMET Prediction',
+    prompt: 'Predict ADMET properties for 10 FDA-approved kinase inhibitors (imatinib, erlotinib, gefitinib, sunitinib, sorafenib, lapatinib, dasatinib, nilotinib, crizotinib, vemurafenib), benchmark against DrugBank, and identify structural features driving PK differences.',
+    url: 'https://axon.mirrorphysics.com/share/f5ecdead4d2446f295b6004f62e40ecdaa8eeeb27177477d863b337a4811d01c',
+
+    personas: ['PK', 'MC'],
+  },
+  {
+    modality: 'Small Molecule',
+    workflow: 'Physics Simulation',
+    prompt: 'Run molecular dynamics of sotorasib bound to KRAS G12C (PDB: 6OIM) using GROMACS, analyze binding stability and interaction persistence, and use SSTMap to map water thermodynamics for next-generation inhibitor design.',
+    url: 'https://axon.mirrorphysics.com/share/1669a642120c40449b9a7ed234a24178aebda8d4bc434c9f8189adf5707ee502',
+
+    personas: ['CC'],
+  },
+  {
+    modality: 'Small Molecule',
+    workflow: 'Patent & Literature',
+    prompt: 'Can you extract structure and activity data from WO2026082107?',
+    url: 'https://axon.mirrorphysics.com/share/73fc8ae2684446ce9711b5c46d168e3ce24c0b5ab39f4827b2893f7958114822',
+    personas: ['IP'],
+  },
+  {
+    modality: 'Small Molecule',
+    workflow: 'Analysis & Visualization',
+    prompt: 'Analyze KRAS G12C screening results CSV and generate publication-quality figures: docking score vs. QED scatter, multi-parameter radar chart for top compounds, and ADMET liability heatmap.',
+    url: 'https://axon.mirrorphysics.com/share/8419a279e1a34cca820963d4e7c8b5ba376bce4be6dc402796d7f016a679e092',
+    personas: ['CC', 'MC'],
+  },
+  {
+    modality: 'GPCR',
+    workflow: 'Rational Design',
+    prompt: 'Dock suvorexant into the orexin-2 receptor (PDB: 4S0V) with GNINA, analyze interactions with PLIP, then dock 15 clinical-stage orexin antagonists against both OX1R and OX2R to generate a selectivity landscape.',
+    url: 'https://axon.mirrorphysics.com/share/dbdb0b794d594aaea0b64bfd1389947676503e9107704bd98e94cff6a69efe85',
+
+    personas: ['CC', 'MC'],
+  },
+  {
+    modality: 'GPCR',
+    workflow: 'ADMET Prediction',
+    prompt: 'Predict ADMET properties for suvorexant, lemborexant, and daridorexant, and compare their CNS penetration and metabolic profiles.',
+    url: 'https://axon.mirrorphysics.com/share/73dabfdcf21b4cd79f748d5598d61a2fb0b93f2d4281407fb0e7709cd47e9a2c',
+
+    personas: ['PK'],
+  },
+  {
+    modality: 'GPCR',
+    workflow: 'Patent & Literature',
+    prompt: 'Find recent patents on orexin receptor antagonists, extract the lead compound structures from the most cited filing, and organize them with reported activities.',
+    url: 'https://axon.mirrorphysics.com/share/b1c5c71370e649bda34c17c1f99e191f563e2f3b7bbc4deaacdb140f292bd790',
+    personas: ['IP'],
+  },
+  {
+    modality: 'Macrocyclic Peptide',
+    workflow: 'Rational Design',
+    prompt: 'Predict the structure of a cyclic RGD peptide (cilengitide) bound to integrin \u03B1v\u03B23 using Boltz-2, analyze the binding interactions with PLIP, and suggest modifications to improve binding affinity.',
+    url: 'https://axon.mirrorphysics.com/share/7a92d9b2a9f84c54af0137a7cf0f7aa22a458882859a4d58917f38bb217963bd',
+    personas: ['CC', 'BG'],
+  },
+  {
+    modality: 'Macrocyclic Peptide',
+    workflow: 'Patent & Literature',
+    prompt: 'Find the key patent for semaglutide (GLP-1 receptor agonist), extract the disclosed peptide sequences and their reported binding affinities, and summarize the SAR.',
+    url: 'https://axon.mirrorphysics.com/share/a73852a16e834c8fb7ad2ea0173d9b6177548818b76a412783820b2911c3f37c',
+    personas: ['IP'],
+  },
+  {
+    modality: 'Antibody / Nanobody',
+    workflow: 'Structure Prediction',
+    prompt: 'Can we predict a structure for the bimagrumab activin 2a receptor complex?',
+    url: 'https://axon.mirrorphysics.com/share/d66bd91de24c4c8cb8be2cc0ad54a5869782751defcc49b39fca374da4cdf32f',
+    personas: ['SB', 'BG'],
+  },
+  {
+    modality: 'Antibody / Nanobody',
+    workflow: 'Rational Design',
+    prompt: 'Use structure-guided rational design to find mutations that increase binding affinity of the bimagrumab Fab\u2013ACVR2A complex, starting from Boltz-2 predicted structure and PLIP interaction analysis.',
+    url: 'https://axon.mirrorphysics.com/share/892acb85be8f41398a108c4762de7627ae5f083eba0a4964a49238622279aa2a',
+    personas: ['BG', 'CC'],
+  },
+  {
+    modality: 'Antibody / Nanobody',
+    workflow: 'HT Molecular Design',
+    prompt: 'Run a computational saturation mutagenesis scan on the bimagrumab Fab\u2013ACVR2A interface using Boltz-2 to find mutations that increase binding affinity.',
+    url: 'https://axon.mirrorphysics.com/share/1ac02f018ddb45439fcb4162753fb3b56311ebe1ebf7484296c100820f53afb1',
+    personas: ['BG', 'CC'],
+  },
+  {
+    modality: 'Antibody / Nanobody',
+    workflow: 'Patent & Literature',
+    prompt: 'Extract structure and activity data from patent WO2026082107.',
+    url: 'https://axon.mirrorphysics.com/share/cc9861cef67b46f0a3acd862133600f6c14df34e563f4de8b0af6339d9e033b4',
+    personas: ['IP'],
+  },
+  {
+    modality: 'Nucleic Acid Tx',
+    workflow: 'HT Molecular Design',
+    prompt: 'Predict the 3D structure of the pegaptanib (Macugen) aptamer bound to VEGF-165 using Boltz-2, analyze the RNA-protein interface interactions with PLIP, and run a systematic nucleotide substitution scan to find variants with improved affinity.',
+    url: 'https://axon.mirrorphysics.com/share/9ba6237c1754417da80a02668870fd36d4a62b7b0f88442eb48be7c276b49126',
+    personas: ['BG', 'CC'],
+  },
+  {
+    modality: 'Nucleic Acid Tx',
+    workflow: 'Biology & Target Val.',
+    prompt: 'Use SpliceAI to predict the splicing impact of pathogenic variants in the SMN2 exon 7 region, identify critical splice regulatory elements, and determine optimal positions for antisense oligonucleotide targeting \u2014 recapitulating nusinersen (Spinraza) target validation.',
+    url: 'https://axon.mirrorphysics.com/share/0ead0b40a5df4160b77368b8738eaba95c4251b0e583431690748529214548e4',
+
+    personas: ['BG'],
+  },
+  {
+    modality: 'Nucleic Acid Tx',
+    workflow: 'Analysis & Visualization',
+    prompt: 'Analyze pegaptanib aptamer nucleotide substitution scan results: generate a position \u00d7 nucleotide heatmap of binding score changes, identify critical positions, and highlight beneficial mutations.',
+    url: 'https://axon.mirrorphysics.com/share/d55d4f2717394fdb8b94ee532194c0c3190abcee85934c8c9e842db4ff50b567',
+
+    personas: ['BG', 'CC'],
+  },
+];
+
+const MODALITIES = [...new Set(DEMOS.map(d => d.modality))];
+const WORKFLOWS = [...new Set(DEMOS.map(d => d.workflow))];
+const PERSONAS = [...new Set(DEMOS.flatMap(d => d.personas))];
+
+const PERSONA_NAMES = {
+  MC: 'Med Chem', CC: 'Comp Chem', SB: 'Structural Bio',
+  PK: 'DMPK', IP: 'Patent / IP', BG: 'Biologics',
+};
+
+let activeFilters = { modality: new Set(), workflow: new Set(), persona: new Set() };
+
+function createChips(container, items, filterKey, labelFn) {
+  const el = document.getElementById(container);
+  items.forEach(item => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = labelFn ? labelFn(item) : item;
+    chip.addEventListener('click', () => {
+      if (activeFilters[filterKey].has(item)) {
+        activeFilters[filterKey].delete(item);
+        chip.classList.remove('active');
+      } else {
+        activeFilters[filterKey].add(item);
+        chip.classList.add('active');
+      }
+      render();
+    });
+    el.appendChild(chip);
+  });
+}
+
+function matchesFilters(demo) {
+  const { modality, workflow, persona } = activeFilters;
+  if (modality.size && !modality.has(demo.modality)) return false;
+  if (workflow.size && !workflow.has(demo.workflow)) return false;
+  if (persona.size && !demo.personas.some(p => persona.has(p))) return false;
+  return true;
+}
+
+function render() {
+  const grid = document.getElementById('card-grid');
+  const empty = document.getElementById('empty-state');
+  const count = document.getElementById('result-count');
+  grid.innerHTML = '';
+
+  const filtered = DEMOS.filter(matchesFilters);
+  count.textContent = `${filtered.length} of ${DEMOS.length} demos`;
+  empty.classList.toggle('visible', filtered.length === 0);
+
+  filtered.forEach(demo => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.addEventListener('click', () => window.open(demo.url, '_blank'));
+
+    const tags = document.createElement('div');
+    tags.className = 'card-tags';
+
+    const modTag = document.createElement('span');
+    modTag.className = 'tag modality';
+    modTag.textContent = demo.modality;
+    tags.appendChild(modTag);
+
+    const wfTag = document.createElement('span');
+    wfTag.className = 'tag workflow';
+    wfTag.textContent = demo.workflow;
+    tags.appendChild(wfTag);
+
+    card.appendChild(tags);
+
+    const prompt = document.createElement('div');
+    prompt.className = 'card-prompt';
+    prompt.textContent = demo.prompt;
+    card.appendChild(prompt);
+
+    const footer = document.createElement('div');
+    footer.className = 'card-footer';
+
+    const badges = document.createElement('div');
+    badges.className = 'persona-badges';
+    demo.personas.forEach(p => {
+      const badge = document.createElement('span');
+      badge.className = 'persona-badge';
+      badge.textContent = PERSONA_NAMES[p] || p;
+      badges.appendChild(badge);
+    });
+    footer.appendChild(badges);
+
+    const hint = document.createElement('span');
+    hint.className = 'card-link-hint';
+    hint.textContent = 'Open transcript \u2197';
+    footer.appendChild(hint);
+
+    card.appendChild(footer);
+    grid.appendChild(card);
+  });
+}
+
+createChips('modality-chips', MODALITIES, 'modality');
+createChips('workflow-chips', WORKFLOWS, 'workflow');
+createChips('persona-chips', PERSONAS, 'persona', p => `${p} \u2014 ${PERSONA_NAMES[p]}`);
+render();
+</script>
+</body>
+</html>
